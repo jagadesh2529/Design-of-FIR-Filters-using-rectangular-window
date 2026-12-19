@@ -10,48 +10,61 @@
   PC Installed with SCILAB 
 
 # PROGRAM 
-```
+
 clc;
 clear;
 close;
-N = 25;           
-wc = 0.4 * %pi;    
-alpha = (N - 1) / 2; 
 
-hd = zeros(1, N);
-for n = 0:N-1
-    if (n - alpha) == 0 then
-        hd(n+1) = wc / %pi;
+// Input values
+M = input('Enter the Odd Filter Length = ');
+Wc = input('Enter the Digital Cut off frequency = ');
+
+// Centre value
+alpha = (M - 1)/2;
+
+// Ideal LPF impulse response
+for n = 1:M
+    if (n == alpha + 1) then
+        hd(n) = Wc/%pi;
     else
-        hd(n+1) = sin(wc * (n - alpha)) / (%pi * (n - alpha));
+        hd(n) = sin(Wc*((n-1)-alpha)) / (((n-1)-alpha)*%pi);
     end
 end
 
-w = ones(1, N);
+// Rectangular Window
+for n = 1:M
+    W(n) = 1;
+end
 
-h = hd .* w;
+// Windowing process
+h = hd .* W;
 
-Nfft = 1024;              
-H = fft(h, -1);           
-H = [H, zeros(1, Nfft - N)];
-H = fft(H, -1);           
+// Display filter coefficients
+disp(h, 'Filter Coefficients are');
 
-f = (0:Nfft-1) / Nfft;
+// Frequency response
+[hzm, fr] = frmag(h, 256);
 
-plot(f, abs(H));
-xlabel('Normalized Frequency');
+// Magnitude response
+subplot(2,1,1);
+plot(2*fr, hzm);
+xlabel('Normalized Digital Frequency W');
 ylabel('Magnitude');
-title('Low Pass FIR Filter using Rectangular Window');
-xgrid();
+title('Frequency Response of FIR LPF using Rectangular Window');
 
-disp("Filter Coefficients:");
-disp(h);
-```
+// Magnitude response in dB
+hzm_dB = 20*log10(hzm);
+
+subplot(2,1,2);
+plot(2*fr, hzm_dB);
+xlabel('Normalized Digital Frequency W');
+ylabel('Magnitude in dB');
+title('Frequency Response of FIR LPF using Rectangular Window');
+
+
 
 # OUTPUT
-
-<img width="1919" height="1138" alt="image" src="https://github.com/user-attachments/assets/5d3ab7e7-e445-41f7-a977-3e38e33306cc" />
-
+<img width="752" height="662" alt="image" src="https://github.com/user-attachments/assets/c497d22a-cc08-420b-af26-e9d87785dee8" />
 
 # RESULT
-Thus the given program is executed successfully and the output is verified.
+Thus design of low pass FIR digital filter waveforms were plotted and output was verified. 
